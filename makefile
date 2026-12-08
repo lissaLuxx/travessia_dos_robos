@@ -1,10 +1,10 @@
-
+FLAGS := -Wall
 
 
 .PHONY: hellomake run
 
 hellomake:
-	@gcc main.c -o corredor
+	@gcc $(FLAGS) main.c -o corredor
 
 run:
 	@@gcc main.c -o corredor; \
