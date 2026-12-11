@@ -79,6 +79,51 @@ bool sentidoPodeSerAutorizado(Corredor *corredor, Sentido sentido){
 	return corredor->qtdAguardando[indiceOutroSentido] == 0 || corredor->autorizacoesRestantesDessaVez > 0 ;
 }
 
+
+//gustavo
+
+// A função serve pra quando o corredor esvaziar, descobrir qual o proximo sentido
+void definirProximoSentido(Corredor *corredor, Sentido sentidoQueSaiu){
+	int indiceDeQuemSaiu = indiceSentidoVetor(sentidoQueSaiu);
+	int indiceDoOutro = indiceSentidoVetor(-sentidoQueSaiu);
+
+	if(corredor->qtdAguardando[indiceDoOutro] > 0){
+		// Tem alguém do outro lado: a seta vira para ele
+		corredor->sentidoAtualCorredor = (Sentido)(-sentidoQueSaiu);
+		corredor->autorizacoesRestantesDessaVez = LIMITE_AUTORIZADOS_POR_SENTIDO;
+		pthread_cond_signal(&corredor->filaEsperaSentido[indiceDoOutro]);
+	}
+	else if(corredor->qtdAguardando[indiceDeQuemSaiu] > 0){
+		// Ninguém do outro lado, mas tem do mesmo: a seta continua
+		corredor->sentidoAtualCorredor = sentidoQueSaiu;
+		corredor->autorizacoesRestantesDessaVez = LIMITE_AUTORIZADOS_POR_SENTIDO;
+		pthread_cond_signal(&corredor->filaEsperaSentido[indiceDeQuemSaiu]);
+	}
+	else{
+		// Ninguém esperando: corredor livre
+		corredor->sentidoAtualCorredor = LIVRE;
+	}
+}
+
+void liberarAcesso(Robo *robo){
+	Corredor *corredor = &corredorGlobal;
+
+	sem_post(&corredor->vagasLivres);
+
+	pthread_mutex_lock(&corredor->mutex);
+
+	corredor->qtdRobosAutorizados--;
+
+	if(corredor->qtdRobosAutorizados == 0){
+		printf("[SISTEMA] Corredor liberado\n");
+		definirProximoSentido(corredor, robo->sentido);
+	}
+
+	pthread_mutex_unlock(&corredor->mutex);
+}
+
+//fim gustavo
+
 //TODO: adicionar headers e arquivos de funcao
 
 void sairCorredor(Robo* robo){
@@ -89,19 +134,17 @@ void sairCorredor(Robo* robo){
 	printf("Robo %i saindo do corredor.\n", robo -> id);
 
 	pthread_mutex_lock(&corredor->mutex);
+
 	corredor -> qtdRobosNoCorredor --;
-	corredor -> qtdRobosAutorizados --;
-
-	if (corredor -> qtdRobosAutorizados == 0) corredor -> sentidoAtualCorredor = LIVRE;
-
-	pthread_cond_broadcast(&(corredor -> filaEsperaSentido[indiceSentidoVetor(robo -> sentido)]));
-	pthread_cond_broadcast(&(corredor -> filaEsperaSentido[!indiceSentidoVetor(robo -> sentido)]));
 
 	pthread_mutex_unlock(&corredor->mutex);
 
-	sem_post(&(corredor -> vagasLivres));	
+	liberarAcesso(robo);
 }
 
+void moverRobo(Robo *robo){
+	usleep(robo->tempoCorredor);
+}
 
 void entrarCorredor(Robo* robo) {
 
@@ -119,8 +162,7 @@ void entrarCorredor(Robo* robo) {
 
 	pthread_mutex_unlock(&corredor->mutex);
 
-	usleep(robo -> tempoCorredor);
-
+	moverRobo(robo);
 
 	sairCorredor(robo);	
 }
