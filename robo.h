@@ -240,6 +240,34 @@ bool iniciarCorredor(){
 	return true;
 }
 
+// Parte Pedro
+void exibirEstado(void) {
+    Corredor *corredor = &corredorGlobal;
+
+    pthread_mutex_lock(&corredor->mutex);
+
+    Sentido sentido = corredor->sentidoAtualCorredor;
+    int noCorredor = corredor->qtdRobosNoCorredor;
+    int autorizados = corredor->qtdRobosAutorizados;
+    int aguardandoAB = corredor->qtdAguardando[0];
+    int aguardandoBA = corredor->qtdAguardando[1];
+
+    pthread_mutex_unlock(&corredor->mutex);
+
+    const char *nomeSentido =
+        sentido == SENTIDO_A_PARA_B ? "A -> B" :
+        sentido == SENTIDO_B_PARA_A ? "B -> A" :
+        "Livre";
+
+    printf("\n--- Estado do corredor ---\n");
+    printf("Sentido atual: %s\n", nomeSentido);
+    printf("Robos no corredor: %d/%d\n", noCorredor, CAPACIDADE_CORREDOR);
+    printf("Robos autorizados: %d\n", autorizados);
+    printf("Aguardando A -> B: %d\n", aguardandoAB);
+    printf("Aguardando B -> A: %d\n", aguardandoBA);
+    printf("--------------------------\n");
+}
+
 
 void *executarRobo(void *argumento){
 	Robo *robo = (Robo*) argumento;
