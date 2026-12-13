@@ -161,6 +161,8 @@ void entrarCorredor(Robo* robo) {
 	corredor -> qtdRobosNoCorredor ++;
 
 	pthread_mutex_unlock(&corredor->mutex);
+ exibirEstado();
+
 
 	moverRobo(robo);
 
@@ -270,6 +272,7 @@ void exibirEstado(void) {
 
 void finalizarRobo(Robo *robo) {
     printf("Robo %d concluiu a travessia.\n", robo->id);
+    pthread_exit(NULL);
 }
 
 void *executarRobo(void *argumento) {
