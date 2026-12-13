@@ -268,15 +268,20 @@ void exibirEstado(void) {
     printf("--------------------------\n");
 }
 
+void finalizarRobo(Robo *robo) {
+    printf("Robo %d concluiu a travessia.\n", robo->id);
+}
 
-void *executarRobo(void *argumento){
-	Robo *robo = (Robo*) argumento;
+void *executarRobo(void *argumento) {
+    Robo *robo = (Robo *)argumento;
 
-	printf("Robo %i criado.\n", robo -> id);
+    printf("Robo %d criado.\n", robo->id);
 
-	aguardarEntrada(robo);
-	solicitarAcesso(robo);
-	return NULL;
+    aguardarEntrada(robo);
+    solicitarAcesso(robo);
+    finalizarRobo(robo);
+
+    return NULL;
 }
 
 //fim Parte Marcos
