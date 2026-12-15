@@ -49,6 +49,8 @@ typedef struct{
 
 static Corredor corredorGlobal; // CORREDOR GLOBAL // deveria ser global?
 
+void exibirEstado(void);
+
 long geradorTempoAleatorio(unsigned int *valorAleatorio){
 	return TEMPO_MINIMO + rand_r(valorAleatorio) % (TEMPO_MAXIMO - TEMPO_MINIMO + 1);
 }
