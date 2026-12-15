@@ -9,6 +9,7 @@
 #include <unistd.h>
 #include <semaphore.h>
 #include <stdbool.h>
+#include <errno.h>
 
 //Parte Marcos
 
@@ -243,7 +244,46 @@ bool iniciarCorredor(){
 }
 
 // Parte Pedro
-void exibirEstado(void) {
+static sem_t semaforoEstado;
+static int robosConcluidos = 0;
+
+bool iniciarControleEstado(void){
+    robosConcluidos = 0;
+    if(sem_init(&semaforoEstado, 0, 1)!=0){
+        perror("Erro ao iniciar o semaforo de estado");
+        return false;
+    }
+
+    return true;
+}
+
+bool finalizarControleEstado(void){
+    if(sem_destroy(&semaforoEstado)!=0){
+        perror("Erro ao liberar o semaforo de estado");
+        return false;
+    }
+
+    return true;
+}
+
+static bool aguardarControleEstado(void){
+    while(sem_wait(&semaforoEstado)!=0){
+        if(errno != EINTR){
+            perror("Erro ao aguardar o semaforo de estado");
+            return false;
+        }
+    }
+
+    return true;
+}
+
+static void liberarControleEstado(void){
+    if(sem_post(&semaforoEstado)!=0){
+        perror("Erro ao liberar o semaforo de estado");
+    }
+}
+
+static void imprimirEstado(int concluidos){
     Corredor *corredor = &corredorGlobal;
 
     pthread_mutex_lock(&corredor->mutex);
@@ -261,21 +301,39 @@ void exibirEstado(void) {
         sentido == SENTIDO_B_PARA_A ? "B -> A" :
         "Livre";
 
+    flockfile(stdout);
     printf("\n--- Estado do corredor ---\n");
     printf("Sentido atual: %s\n", nomeSentido);
     printf("Robos no corredor: %d/%d\n", noCorredor, CAPACIDADE_CORREDOR);
-    printf("Robos autorizados: %d\n", autorizados);
+    printf("Robos autorizados (inclui os aguardando vaga): %d\n", autorizados);
     printf("Aguardando A -> B: %d\n", aguardandoAB);
     printf("Aguardando B -> A: %d\n", aguardandoBA);
+    printf("Robos concluidos: %d\n", concluidos);
     printf("--------------------------\n");
+    funlockfile(stdout);
 }
 
-void finalizarRobo(Robo *robo) {
+void exibirEstado(void){
+    if(!aguardarControleEstado()){
+        return;
+    }
+
+    imprimirEstado(robosConcluidos);
+    liberarControleEstado();
+}
+
+void finalizarRobo(Robo *robo){
+    if(!aguardarControleEstado()){
+        return;
+    }
+
+    robosConcluidos++;
     printf("Robo %d concluiu a travessia.\n", robo->id);
-    pthread_exit(NULL);
+    imprimirEstado(robosConcluidos);
+    liberarControleEstado();
 }
 
-void *executarRobo(void *argumento) {
+void *executarRobo(void *argumento){
     Robo *robo = (Robo *)argumento;
 
     printf("Robo %d criado.\n", robo->id);
