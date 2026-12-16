@@ -1,6 +1,12 @@
-#include "robo.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
 #include <errno.h>
 #include <limits.h>
+
+#include "robo.h"
+#include "corredor.h"
 
 int main(int argc, char *argv[]) {
 	if (argc != 2) {
@@ -18,7 +24,6 @@ int main(int argc, char *argv[]) {
 	}
 	int elements = (int)quantidade;
 
-	//Parte Marcos
 	printf("Quantidade de Robôs desejados: %d\n", elements);
 	unsigned int valorAleatorio = (unsigned int)time(NULL);
 	Robo *vetorRobos = calloc((size_t)elements, sizeof(*vetorRobos));
@@ -86,15 +91,6 @@ int main(int argc, char *argv[]) {
 			status = EXIT_FAILURE;
 		}
 	}
-
-
-	//Fim Parte Marcos
-
-	// Robos não inicializados em corredor? 	
-	// Parte Elise
-
-
-
 
 	free(vetorRobos);
 	return status;

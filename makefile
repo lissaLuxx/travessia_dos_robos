@@ -1,14 +1,15 @@
-FLAGS := -Wall
+FLAGS := -Wall -pthread
+FONTES := main.c robo.c corredor.c util.c
+QTD_ROBOS ?= 32
 
 
-.PHONY: hellomake run
+.PHONY: hellomake run exeRobos
 
 hellomake:
-	@gcc $(FLAGS) main.c -o corredor
+	@gcc $(FLAGS) $(FONTES) -o corredor
 
-run:
-	@@gcc main.c -o corredor; \
-	make && ./corredor
+run: hellomake
+	@./corredor $(QTD_ROBOS)
 
-test:
-	
+exeRobos: hellomake
+	valgrind -q --leak-check=full ./corredor $(QTD_ROBOS)

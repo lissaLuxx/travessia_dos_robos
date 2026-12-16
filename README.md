@@ -1,7 +1,6 @@
 # TRAVESSIA DOS ROBOS
 
-## trabaio top
-
+Use `make` para compilar, `make run` para compilar e executar com 32 robôs e `make exeRobos` para fazer o mesmo pelo valgrind, sendo que nos dois últimos dá para escolher a quantidade com `QTD_ROBOS=N` (exemplo: `make run QTD_ROBOS=64`).
 
 ## partes:
 
@@ -23,5 +22,3 @@
 > exibir estado: pedro
 >
 > finalizar robo: pedro
-
-~  awawawawaw
